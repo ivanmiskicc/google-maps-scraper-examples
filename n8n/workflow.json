@@ -1,0 +1,57 @@
+{
+  "name": "Google Maps places to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/miskic~google-maps-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "token", "value": "YOUR_APIFY_TOKEN" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"searchStringsArray\": [\"coffee shop\"],\n  \"locationQuery\": \"Berlin, Germany\",\n  \"maxCrawledPlacesPerSearch\": 50\n}",
+        "options": { "timeout": 300000 }
+      },
+      "name": "Scrape Google Maps",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "url", "value": "PASTE_YOUR_GOOGLE_SHEET_URL" },
+        "sheetName": { "__rl": true, "mode": "list", "value": "gid=0" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.title }}",
+            "Category": "={{ $json.category }}",
+            "Address": "={{ $json.address }}",
+            "Phone": "={{ $json.phone }}",
+            "Website": "={{ $json.website }}",
+            "Rating": "={{ $json.rating }}",
+            "Reviews": "={{ $json.reviewsCount }}",
+            "Maps link": "={{ $json.url }}"
+          }
+        },
+        "options": {}
+      },
+      "name": "Add to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [440, 0]
+    }
+  ],
+  "connections": {
+    "Start": { "main": [[{ "node": "Scrape Google Maps", "type": "main", "index": 0 }]] },
+    "Scrape Google Maps": { "main": [[{ "node": "Add to Google Sheets", "type": "main", "index": 0 }]] }
+  }
+}
