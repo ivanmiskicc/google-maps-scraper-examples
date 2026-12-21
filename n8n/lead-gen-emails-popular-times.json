@@ -1,0 +1,99 @@
+{
+  "name": "Google Maps leads with website emails, WhatsApp & Popular Times",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/miskic~google-maps-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"searchStringsArray\": [\"coffee shop\"],\n  \"latitude\": 52.52,\n  \"longitude\": 13.388,\n  \"radiusMeters\": 2000,\n  \"maxCrawledPlacesPerSearch\": 25,\n  \"skipClosedPlaces\": true,\n  \"scrapeContacts\": true,\n  \"includePopularTimes\": true\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "name": "Scrape Google Maps + Contacts + Popular Times",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.title }}",
+            "Category": "={{ $json.category }}",
+            "Address": "={{ $json.address }}",
+            "Rating": "={{ $json.rating }}",
+            "Reviews": "={{ $json.reviewsCount }}",
+            "Phone": "={{ $json.phone }}",
+            "Website": "={{ $json.website }}",
+            "Emails": "={{ ($json.emails || []).join(', ') }}",
+            "WhatsApp": "={{ ($json.whatsapps || []).join(', ') }}",
+            "Instagram": "={{ ($json.instagrams || []).join(', ') }}",
+            "LinkedIn": "={{ ($json.linkedIns || []).join(', ') }}",
+            "Typical Time Spent": "={{ $json.typicalTimeSpent || '' }}",
+            "Maps Link": "={{ $json.url }}"
+          }
+        },
+        "options": {}
+      },
+      "name": "Add Enriched Leads to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [520, 0]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Scrape Google Maps + Contacts + Popular Times",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Google Maps + Contacts + Popular Times": {
+      "main": [
+        [
+          {
+            "node": "Add Enriched Leads to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
