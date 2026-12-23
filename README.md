@@ -1,10 +1,10 @@
-# Google Maps Scraper API: Python, JavaScript, n8n and MCP examples
+# Google Maps Scraper API: Leads, Emails & Popular Times (Python, JS, n8n & MCP)
 
 Extract businesses from Google Maps by search term, city or exact latitude/longitude radius: name, category, address,
 phone, website, rating, review count, opening hours and coordinates — plus optional website emails/WhatsApp/socials,
 Popular Times busyness graphs and diff-only change monitoring. No Google API key, no login, no proxies to manage.
 
-These examples call [Google Maps Scraper API](https://apify.com/miskic/google-maps-scraper) on Apify (**$0.40 per 1,000
+These examples call [Google Maps Scraper API: Leads & Emails](https://apify.com/miskic/google-maps-scraper) on Apify (**$0.40 per 1,000
 places** on Starter; optional add-ons: website contacts **$1.50/1K sites read**, Popular Times **$1.00/1K places
 checked**). The free Apify plan is enough to run every example below.
 
